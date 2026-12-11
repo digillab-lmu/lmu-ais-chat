@@ -275,6 +275,10 @@ services:
       # Route handler errors otherwise reach Sentry only; this also writes them
       # to the container log, so `docker logs ais-chat-app` shows real causes.
       LOG_TO_STDOUT: 'true'
+      # Bot gateway API (docs/operations/bot-gateway-api.md), off while any of them is empty
+      BOT_GATEWAY_API_KEY: ${BOT_GATEWAY_API_KEY:-}
+      BOT_GATEWAY_FEDERAL_STATE_ID: ${BOT_GATEWAY_FEDERAL_STATE_ID:-}
+      BOT_GATEWAY_TOP_UP_AMOUNT_IN_CENT: ${BOT_GATEWAY_TOP_UP_AMOUNT_IN_CENT:-}
     ports:
       - '127.0.0.1:16000:3000'
     networks:
