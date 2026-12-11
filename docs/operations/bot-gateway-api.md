@@ -4,13 +4,13 @@ Server-to-server API for the bot gateway, an external account management that or
 
 ## Configuration (`ais-chat-app`)
 
-| Variable                            | Meaning                                                                                                                                                             |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `BOT_GATEWAY_API_KEY`               | Long random secret, e.g. `openssl rand -hex 32`. Sent as `Authorization: Bearer <key>`, compared in constant time.                                                  |
-| `BOT_GATEWAY_FEDERAL_STATE_ID`      | The only federal state the API serves. Users of other federal states get no data and no top-up.                                                                     |
-| `BOT_GATEWAY_TOP_UP_AMOUNT_IN_CENT` | Amount in cents that one top-up adds to the current month: an integer with the bounds of admin-created vouchers (1 to 20000). The gateway cannot choose the amount. |
+| Variable                            | Meaning                                                                                                                                                               |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BOT_GATEWAY_API_KEY`               | Long random secret, e.g. `openssl rand -hex 32`. Sent as `Authorization: Bearer <key>`, compared in constant time.                                                    |
+| `BOT_GATEWAY_FEDERAL_STATE_ID`      | The only federal state the API serves. Users of other federal states get no data and no top-up.                                                                       |
+| `BOT_GATEWAY_TOP_UP_AMOUNT_IN_CENT` | Amount in cents that one top-up adds to the current month: digits only, from 1 to 20000 (the bounds of admin-created vouchers). The gateway cannot choose the amount. |
 
-While any of the three is empty, every route answers `404` without a body. Any other invalid amount stops `ais-chat-app` at startup with an error about invalid environment variables. `docker compose up -d ais-chat-app` applies a change; `restart` does not read `.env` again.
+While any of the three is empty or the amount is invalid, every route answers `404` without a body; the rest of the chat is not affected. An invalid amount is logged once per process as an error (`Bot gateway API is off: …`) on the first request to the API. The health check (`/api/healthz`) does not show it. `docker compose up -d ais-chat-app` applies a change; `restart` does not read `.env` again.
 
 ## `POST /api/v1/bot-gateway/usage`
 
@@ -65,7 +65,7 @@ The top-up inserts a voucher that is already redeemed by the user: `increase_amo
 | `403`  | `{"error": "forbidden"}`              | User belongs to another federal state.                               |
 | `404`  | `{"error": "unknown_user"}`           | User has never signed in to the chat.                                |
 | `409`  | `{"error": "code_conflict"}`          | The derived code belongs to another voucher (other user or creator). |
-| `404`  | none                                  | API not configured.                                                  |
+| `404`  | none                                  | API not configured, or invalid amount.                               |
 
 Top-ups cannot be revoked in the admin app: `revokeVoucher` only revokes codes that are not redeemed yet. In the admin voucher list they appear with status redeemed and creator `bot-gateway`.
 

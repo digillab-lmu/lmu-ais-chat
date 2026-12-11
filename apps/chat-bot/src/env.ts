@@ -24,8 +24,8 @@ export const env = createEnv({
     // The bot gateway API (/api/v1/bot-gateway/*) is off unless all three are set.
     botGatewayApiKey: z.string().optional(),
     botGatewayFederalStateId: z.string().optional(),
-    // Integer in cents per top-up, same bounds as vouchers created in the admin app
-    botGatewayTopUpAmountInCent: z.coerce.number().int().min(1).max(20_000).optional(),
+    // Checked in utils/bot-gateway-auth.ts: an invalid amount only turns off the bot gateway API
+    botGatewayTopUpAmountInCent: z.string().optional(),
   },
   runtimeEnv: {
     apiKey: process.env.API_KEY,

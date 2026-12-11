@@ -5,7 +5,7 @@ const { mockGetUsage } = vi.hoisted(() => ({ mockGetUsage: vi.fn() }));
 const mockEnv = vi.hoisted(() => ({
   botGatewayApiKey: 'test-bot-gateway-key' as string | undefined,
   botGatewayFederalStateId: 'TEST-STATE' as string | undefined,
-  botGatewayTopUpAmountInCent: 40 as number | undefined,
+  botGatewayTopUpAmountInCent: '40' as string | undefined,
 }));
 
 vi.mock('@/env', () => ({ env: mockEnv }));
@@ -27,12 +27,20 @@ describe('POST /api/v1/bot-gateway/usage', () => {
     vi.clearAllMocks();
     mockEnv.botGatewayApiKey = 'test-bot-gateway-key';
     mockEnv.botGatewayFederalStateId = 'TEST-STATE';
+    mockEnv.botGatewayTopUpAmountInCent = '40';
   });
 
   it('answers 404 when no federal state is configured', async () => {
     mockEnv.botGatewayFederalStateId = undefined;
     const response = await POST(buildRequest({ userIds: [USER] }));
     expect(response.status).toBe(404);
+  });
+
+  it('answers 404 with an invalid top-up amount', async () => {
+    mockEnv.botGatewayTopUpAmountInCent = 'abc';
+    const response = await POST(buildRequest({ userIds: [USER] }));
+    expect(response.status).toBe(404);
+    expect(mockGetUsage).not.toHaveBeenCalled();
   });
 
   it('answers 401 without a key', async () => {
