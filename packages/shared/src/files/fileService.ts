@@ -15,6 +15,7 @@ import {
   uploadFileToS3,
 } from '@shared/s3';
 import { cnanoid } from '../random/randomService';
+import { getAttachmentContentType } from './content-type';
 import { logError } from '@shared/logging';
 
 const MESSAGE_ATTACHMENTS_FOLDER_NAME = 'message_attachments';
@@ -148,7 +149,7 @@ export async function uploadMessageAttachment({
   await uploadFileToS3({
     key: `${MESSAGE_ATTACHMENTS_FOLDER_NAME}/${fileId}`,
     body: bufferToUpload,
-    contentType: fileExtension,
+    contentType: getAttachmentContentType(fileExtension),
   });
 }
 
