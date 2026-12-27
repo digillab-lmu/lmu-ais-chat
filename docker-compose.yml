@@ -179,7 +179,10 @@ services:
       start_period: 10s
 
   ais-rustfs:
-    image: rustfs/rustfs@sha256:fa19210ac4697c79d7ccca1ec9b0eb91aebacc6691991ffb14014bb3c67e6cc3
+    # RustFS 1.1.0 (Image vom 2026-12-18); Tag plus Digest, damit die Version im Diff sichtbar ist.
+    # Versionswechsel nur bei gestopptem Container und mit Kopie von data/rustfs: Rueckweg auf aeltere Versionen
+    # ist upstream nicht zugesichert. Vorher 1.0.0-beta.8 (sha256:fa19210a...).
+    image: rustfs/rustfs:1.1.0@sha256:2b7ab5b97481d4670de29826b09999ec809ad94e1825cec39642023477742620
     container_name: ais-rustfs
     restart: unless-stopped
     ports:
