@@ -1,4 +1,4 @@
-import { and, between, eq, sum } from 'drizzle-orm';
+import { and, between, eq, inArray, sum } from 'drizzle-orm';
 import { db } from '..';
 import { getEndOfCurrentMonth, getStartOfCurrentMonth } from '../../utils/date';
 import {
@@ -56,6 +56,83 @@ export async function dbGetChatsUsageInCentByUserId({ userId }: { userId: string
     );
 
   return Number(costs[0]?.totalCosts || 0);
+}
+
+export type UsageInCentByUserIds = {
+  learningScenarios: Map<string, number>;
+  characterSharedChats: Map<string, number>;
+  chats: Map<string, number>;
+};
+
+/**
+ * Usage per user between `startDate` and `endDate` (inclusive) for many users,
+ * one grouped query per usage table. Pass `getStartOfCurrentMonth()` and
+ * `getEndOfCurrentMonth()` to match the single-user functions above.
+ * Users without usage in a table are not part of that table's map.
+ */
+export async function dbGetUsageInCentByUserIds({
+  userIds,
+  startDate,
+  endDate,
+}: {
+  userIds: string[];
+  startDate: Date;
+  endDate: Date;
+}): Promise<UsageInCentByUserIds> {
+  if (userIds.length === 0) {
+    return { learningScenarios: new Map(), characterSharedChats: new Map(), chats: new Map() };
+  }
+
+  const [learningScenarioRows, characterSharedChatRows, chatRows] = await Promise.all([
+    db
+      .select({
+        userId: sharedLearningScenarioUsageTracking.userId,
+        totalCosts: sum(sharedLearningScenarioUsageTracking.costsInCent),
+      })
+      .from(sharedLearningScenarioUsageTracking)
+      .where(
+        and(
+          inArray(sharedLearningScenarioUsageTracking.userId, userIds),
+          between(sharedLearningScenarioUsageTracking.createdAt, startDate, endDate),
+        ),
+      )
+      .groupBy(sharedLearningScenarioUsageTracking.userId),
+    db
+      .select({
+        userId: sharedCharacterChatUsageTrackingTable.userId,
+        totalCosts: sum(sharedCharacterChatUsageTrackingTable.costsInCent),
+      })
+      .from(sharedCharacterChatUsageTrackingTable)
+      .where(
+        and(
+          inArray(sharedCharacterChatUsageTrackingTable.userId, userIds),
+          between(sharedCharacterChatUsageTrackingTable.createdAt, startDate, endDate),
+        ),
+      )
+      .groupBy(sharedCharacterChatUsageTrackingTable.userId),
+    db
+      .select({
+        userId: conversationUsageTracking.userId,
+        totalCosts: sum(conversationUsageTracking.costsInCent),
+      })
+      .from(conversationUsageTracking)
+      .where(
+        and(
+          inArray(conversationUsageTracking.userId, userIds),
+          between(conversationUsageTracking.createdAt, startDate, endDate),
+        ),
+      )
+      .groupBy(conversationUsageTracking.userId),
+  ]);
+
+  const toMap = (rows: { userId: string; totalCosts: string | null }[]) =>
+    new Map(rows.map((row) => [row.userId, Number(row.totalCosts || 0)]));
+
+  return {
+    learningScenarios: toMap(learningScenarioRows),
+    characterSharedChats: toMap(characterSharedChatRows),
+    chats: toMap(chatRows),
+  };
 }
 
 export async function dbGetLearningScenarioChatUsageInCentByLearningScenarioId({

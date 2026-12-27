@@ -21,6 +21,11 @@ export const env = createEnv({
     crawl4AIToken: z.string().optional(),
     xbergUrl: z.url().default('http://localhost:8000'),
     calculatorUrl: z.url().default('http://localhost:8081'),
+    // The bot gateway API (/api/v1/bot-gateway/*) is off unless all three are set.
+    botGatewayApiKey: z.string().optional(),
+    botGatewayFederalStateId: z.string().optional(),
+    // Checked in utils/bot-gateway-auth.ts: an invalid amount only turns off the bot gateway API
+    botGatewayTopUpAmountInCent: z.string().optional(),
   },
   runtimeEnv: {
     apiKey: process.env.API_KEY,
@@ -40,5 +45,8 @@ export const env = createEnv({
     crawl4AIToken: process.env.CRAWL4AI_API_TOKEN,
     xbergUrl: process.env.XBERG_URL,
     calculatorUrl: process.env.CALCULATOR_URL,
+    botGatewayApiKey: process.env.BOT_GATEWAY_API_KEY,
+    botGatewayFederalStateId: process.env.BOT_GATEWAY_FEDERAL_STATE_ID,
+    botGatewayTopUpAmountInCent: process.env.BOT_GATEWAY_TOP_UP_AMOUNT_IN_CENT,
   },
 });

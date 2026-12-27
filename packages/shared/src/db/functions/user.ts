@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import { db } from '..';
 import { UserRole, userTable } from '../schema';
 
@@ -10,6 +10,19 @@ export async function dbGetUserById({ userId }: { userId: string | undefined }) 
   if (maybeUser === undefined) return undefined;
 
   return maybeUser;
+}
+
+export async function dbGetUsersByIds(userIds: string[]) {
+  if (userIds.length === 0) return [];
+
+  return await db
+    .select({
+      id: userTable.id,
+      federalStateId: userTable.federalStateId,
+      userRole: userTable.userRole,
+    })
+    .from(userTable)
+    .where(inArray(userTable.id, userIds));
 }
 
 export async function dbUpdateLastUsedModelByUserId({
