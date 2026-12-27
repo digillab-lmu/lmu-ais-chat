@@ -46,6 +46,11 @@ updates:
     ignore:
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
+      # remark-docx 0.5 changed its API: apps/chat-bot/src/utils/files/markdown-docx.ts no longer
+      # compiles. Dependabot treats 0.3 -> 0.5 as a minor update; patches of 0.3 still come through.
+      # Update it in its own pull request together with the code change.
+      - dependency-name: 'remark-docx'
+        update-types: ['version-update:semver-minor', 'version-update:semver-major']
     groups:
       # Group safe, non-breaking bumps to reduce PRs; split by dependency-type
       # so each group's updater job has a smaller dependency graph to resolve
