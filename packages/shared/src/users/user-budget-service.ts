@@ -34,11 +34,11 @@ export async function getUsedBudgetInCentByUser({
 }: {
   user: Pick<UserModel, 'id' | 'userRole'>;
 }) {
-  // students cannot have shared chats
-  const sharedChatsUsageInCent =
-    user.userRole !== 'student'
-      ? await dbGetLearningScenarioUsageInCentByUserId({ userId: user.id })
-      : 0;
+  // Counted for every role: students can own shared chats when their federal state
+  // enables teacher features. Without that they have no rows here, so nothing changes.
+  const sharedChatsUsageInCent = await dbGetLearningScenarioUsageInCentByUserId({
+    userId: user.id,
+  });
 
   const characterSharedChatsUsageInCent = await dbGetCharacterSharedChatsUsageInCentByUserId({
     userId: user.id,

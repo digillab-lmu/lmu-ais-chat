@@ -346,3 +346,44 @@ describe('sendCharacterMessage', () => {
     );
   });
 });
+
+describe('sendCharacterMessage with a student as owner', () => {
+  const studentOwner = (enabled: boolean) => ({
+    ...teacherUserAndContext,
+    userRole: 'student',
+    federalState: {
+      ...teacherUserAndContext.federalState,
+      featureToggles: {
+        ...teacherUserAndContext.federalState.featureToggles,
+        isTeacherFeaturesForStudentsEnabled: enabled,
+      },
+    },
+  });
+
+  it('rejects when the federal state does not enable teacher features for students', async () => {
+    const { sendCharacterMessage } = await import('./character-chat-service');
+    mocks.getUserAndContextByUserIdMock.mockResolvedValue(studentOwner(false));
+
+    await expect(
+      sendCharacterMessage({ characterId: character.id, inviteCode: 'invite-code', messages }),
+    ).rejects.toThrow('The user assigned to this chat is not a teacher');
+    expect(mocks.getModelAndApiKeyWithResultMock).not.toHaveBeenCalled();
+  });
+
+  it('answers when the federal state enables teacher features for students', async () => {
+    const { sendCharacterMessage } = await import('./character-chat-service');
+    mocks.getUserAndContextByUserIdMock.mockResolvedValue(studentOwner(true));
+
+    const result = await sendCharacterMessage({
+      characterId: character.id,
+      inviteCode: 'invite-code',
+      messages,
+    });
+    await collectStream(result.stream);
+
+    expect(mocks.getModelAndApiKeyWithResultMock).toHaveBeenCalledWith({
+      modelId: character.modelId,
+      federalStateId: teacherUserAndContext.federalState.id,
+    });
+  });
+});

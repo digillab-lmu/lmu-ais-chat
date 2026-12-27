@@ -2,7 +2,7 @@ import { computeBlobHash } from '@ais-chat/shared-core/crypto/blob-hash';
 import {
   filterCommunitySharedByAssociatedSchool,
   filterReadableCustomChats,
-  requireTeacherRole,
+  requireTeacherFeaturesForUser,
   verifyReadAccess,
   verifySuspensionState,
   verifyWriteAccess,
@@ -236,11 +236,11 @@ export async function updateLearningScenario({
   data,
 }: {
   learningScenarioId: string;
-  user: Pick<UserModel, 'id' | 'userRole'>;
+  user: Pick<UserModel, 'id' | 'userRole' | 'federalStateId'>;
   data: LearningScenarioSelectModel;
 }) {
   checkParameterUUID(learningScenarioId);
-  requireTeacherRole(user.userRole);
+  await requireTeacherFeaturesForUser(user);
   const { learningScenario } = await getLearningScenarioInfo(learningScenarioId, user);
   verifyWriteAccess({ item: learningScenario, user });
 
@@ -292,11 +292,11 @@ export async function updateLearningScenarioSchoolSharing({
 }: {
   learningScenarioId: string;
   isSchoolShared: boolean;
-  user: Pick<UserModel, 'id' | 'userRole'>;
+  user: Pick<UserModel, 'id' | 'userRole' | 'federalStateId'>;
 }) {
   checkParameterUUID(learningScenarioId);
 
-  requireTeacherRole(user.userRole);
+  await requireTeacherFeaturesForUser(user);
   const { learningScenario } = await getLearningScenarioInfo(learningScenarioId, user);
   verifyWriteAccess({ item: learningScenario, user });
   verifySuspensionState({ item: learningScenario });
@@ -346,7 +346,7 @@ export async function getActiveLearningScenarioShareData({
   federalState,
 }: {
   learningScenarioId: string;
-  user: Pick<UserModel, 'id' | 'userRole' | 'schoolIds'>;
+  user: Pick<UserModel, 'id' | 'userRole' | 'schoolIds' | 'federalStateId'>;
   federalState: FederalStateModel;
 }): Promise<{
   expiredAt: Date | null;
@@ -356,7 +356,7 @@ export async function getActiveLearningScenarioShareData({
   tokenLimitExceeded: boolean;
 }> {
   checkParameterUUID(learningScenarioId);
-  requireTeacherRole(user.userRole);
+  await requireTeacherFeaturesForUser(user);
 
   const { learningScenario } = await getLearningScenarioInfo(learningScenarioId, user);
   verifyReadAccess({ item: learningScenario, user });
@@ -438,11 +438,11 @@ export async function shareLearningScenario({
 }: {
   learningScenarioId: string;
   data: LearningScenarioShareValues;
-  user: Pick<UserModel, 'id' | 'userRole' | 'schoolIds'>;
+  user: Pick<UserModel, 'id' | 'userRole' | 'schoolIds' | 'federalStateId'>;
 }) {
   checkParameterUUID(learningScenarioId);
   // Authorization check: user must be a teacher and must have access to the learning scenario
-  requireTeacherRole(user.userRole);
+  await requireTeacherFeaturesForUser(user);
 
   const { learningScenario } = await getLearningScenarioInfo(learningScenarioId, user);
   verifyReadAccess({
@@ -487,11 +487,11 @@ export async function unshareLearningScenario({
   user,
 }: {
   learningScenarioId: string;
-  user: Pick<UserModel, 'id' | 'userRole'>;
+  user: Pick<UserModel, 'id' | 'userRole' | 'federalStateId'>;
 }) {
   checkParameterUUID(learningScenarioId);
   // Authorization check: user must be a teacher and owner of the sharing itself
-  requireTeacherRole(user.userRole);
+  await requireTeacherFeaturesForUser(user);
 
   const share = await dbGetLatestManageableLearningScenarioShare({
     learningScenarioId,
@@ -521,10 +521,10 @@ export async function extendLearningScenarioShareExpiration({
 }: {
   learningScenarioId: string;
   additionalTimeInMinutes: number;
-  user: Pick<UserModel, 'id' | 'userRole' | 'schoolIds'>;
+  user: Pick<UserModel, 'id' | 'userRole' | 'schoolIds' | 'federalStateId'>;
 }) {
   checkParameterUUID(learningScenarioId);
-  requireTeacherRole(user.userRole);
+  await requireTeacherFeaturesForUser(user);
 
   const { learningScenario } = await getLearningScenarioInfo(learningScenarioId, user);
   verifyReadAccess({ item: learningScenario, user });
@@ -578,10 +578,10 @@ export async function updateLearningScenarioShareTokenPointsLimit({
 }: {
   learningScenarioId: string;
   tokenPointsPercentageLimit: number;
-  user: Pick<UserModel, 'id' | 'userRole' | 'schoolIds'>;
+  user: Pick<UserModel, 'id' | 'userRole' | 'schoolIds' | 'federalStateId'>;
 }) {
   checkParameterUUID(learningScenarioId);
-  requireTeacherRole(user.userRole);
+  await requireTeacherFeaturesForUser(user);
 
   const { learningScenario } = await getLearningScenarioInfo(learningScenarioId, user);
   verifyReadAccess({ item: learningScenario, user });
@@ -635,7 +635,7 @@ export async function getLearningScenarioForEditView({
   federalState,
 }: {
   learningScenarioId: string;
-  user: Pick<UserModel, 'id' | 'userRole' | 'schoolIds'>;
+  user: Pick<UserModel, 'id' | 'userRole' | 'schoolIds' | 'federalStateId'>;
   federalState: FederalStateModel;
 }): Promise<{
   learningScenario: LearningScenarioOptionalShareDataModel;
@@ -646,7 +646,7 @@ export async function getLearningScenarioForEditView({
   budgetUsedBySharedChat: number;
 }> {
   checkParameterUUID(learningScenarioId);
-  requireTeacherRole(user.userRole);
+  await requireTeacherFeaturesForUser(user);
   const learningScenario = await dbGetLearningScenarioByIdOptionalShareData({
     learningScenarioId,
     user,
@@ -747,10 +747,10 @@ export async function getFilesForLearningScenario({
   user,
 }: {
   learningScenarioId: string;
-  user: Pick<UserModel, 'id' | 'userRole' | 'schoolIds'>;
+  user: Pick<UserModel, 'id' | 'userRole' | 'schoolIds' | 'federalStateId'>;
 }): Promise<FileModel[]> {
   checkParameterUUID(learningScenarioId);
-  requireTeacherRole(user.userRole);
+  await requireTeacherFeaturesForUser(user);
   const { learningScenario } = await getLearningScenarioInfo(learningScenarioId, user);
   verifyReadAccess({
     item: learningScenario,
@@ -768,9 +768,9 @@ export async function createNewLearningScenario({
   user,
 }: {
   modelId: string;
-  user: Pick<UserModel, 'id' | 'userRole'>;
+  user: Pick<UserModel, 'id' | 'userRole' | 'federalStateId'>;
 }) {
-  requireTeacherRole(user.userRole);
+  await requireTeacherFeaturesForUser(user);
   const userSettings = await getUserSettings({ userId: user.id });
 
   const [insertedLearningScenario] = await db
@@ -802,10 +802,10 @@ export async function deleteLearningScenario({
   user,
 }: {
   learningScenarioId: string;
-  user: Pick<UserModel, 'id' | 'userRole'>;
+  user: Pick<UserModel, 'id' | 'userRole' | 'federalStateId'>;
 }) {
   checkParameterUUID(learningScenarioId);
-  requireTeacherRole(user.userRole);
+  await requireTeacherFeaturesForUser(user);
   const { learningScenario } = await getLearningScenarioInfo(learningScenarioId, user);
   verifyWriteAccess({ item: learningScenario, user });
 
@@ -835,10 +835,10 @@ export async function linkFileToLearningScenario({
 }: {
   fileId: string;
   learningScenarioId: string;
-  user: Pick<UserModel, 'id' | 'userRole'>;
+  user: Pick<UserModel, 'id' | 'userRole' | 'federalStateId'>;
 }) {
   checkParameterUUID(learningScenarioId);
-  requireTeacherRole(user.userRole);
+  await requireTeacherFeaturesForUser(user);
   const { learningScenario } = await getLearningScenarioInfo(learningScenarioId, user);
   verifyWriteAccess({ item: learningScenario, user });
 
@@ -869,10 +869,10 @@ export async function removeFileFromLearningScenario({
 }: {
   learningScenarioId: string;
   fileId: string;
-  user: Pick<UserModel, 'id' | 'userRole'>;
+  user: Pick<UserModel, 'id' | 'userRole' | 'federalStateId'>;
 }) {
   checkParameterUUID(learningScenarioId);
-  requireTeacherRole(user.userRole);
+  await requireTeacherFeaturesForUser(user);
   const { learningScenario } = await getLearningScenarioInfo(learningScenarioId, user);
   verifyWriteAccess({ item: learningScenario, user });
 
@@ -921,10 +921,10 @@ export async function uploadAvatarPictureForLearningScenario({
 }: {
   learningScenarioId: string;
   croppedImageBlob: Blob;
-  user: Pick<UserModel, 'id' | 'userRole'>;
+  user: Pick<UserModel, 'id' | 'userRole' | 'federalStateId'>;
 }) {
   checkParameterUUID(learningScenarioId);
-  requireTeacherRole(user.userRole);
+  await requireTeacherFeaturesForUser(user);
   const { learningScenario } = await getLearningScenarioInfo(learningScenarioId, user);
   verifyWriteAccess({ item: learningScenario, user });
 
@@ -989,11 +989,11 @@ export async function createNewLearningScenarioFromTemplate({
 }: {
   originalLearningScenarioId: string;
 
-  user: Pick<UserModel, 'id' | 'userRole' | 'schoolIds'>;
+  user: Pick<UserModel, 'id' | 'userRole' | 'schoolIds' | 'federalStateId'>;
   duplicateLearningScenarioName?: string;
 }) {
   checkParameterUUID(originalLearningScenarioId);
-  requireTeacherRole(user.userRole);
+  await requireTeacherFeaturesForUser(user);
   const { learningScenario } = await getLearningScenarioInfo(originalLearningScenarioId, user);
   verifyReadAccess({
     item: learningScenario,
@@ -1024,10 +1024,10 @@ export async function downloadFileFromLearningScenario({
 }: {
   learningScenarioId: string;
   fileId: string;
-  user: Pick<UserModel, 'id' | 'userRole' | 'schoolIds'>;
+  user: Pick<UserModel, 'id' | 'userRole' | 'schoolIds' | 'federalStateId'>;
 }) {
   checkParameterUUID(learningScenarioId);
-  requireTeacherRole(user.userRole);
+  await requireTeacherFeaturesForUser(user);
   const { learningScenario } = await getLearningScenarioInfo(learningScenarioId, user);
   verifyReadAccess({
     item: learningScenario,

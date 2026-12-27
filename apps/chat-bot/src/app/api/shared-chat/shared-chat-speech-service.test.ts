@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
   generateStaticMessageSpeech: vi.fn(),
   getSharedChatEntity: vi.fn(),
   getUserAndContextByUserId: vi.fn(),
-  requireTeacherRole: vi.fn(),
+  requireTeacherFeatures: vi.fn(),
   sendRabbitmqEvent: vi.fn(),
   sharedCharacterChatHasReachedTokenPointsLimit: vi.fn(),
   sharedChatHasExpired: vi.fn(),
@@ -37,7 +37,7 @@ vi.mock('@ais-chat/ai-core', () => {
   return { TokenPointsExceededError };
 });
 vi.mock('@shared/auth/authorization-service', () => ({
-  requireTeacherRole: mocks.requireTeacherRole,
+  requireTeacherFeatures: mocks.requireTeacherFeatures,
 }));
 vi.mock('@shared/db/functions/character', () => ({
   dbUpdateTokenUsageByCharacterChatId: mocks.dbUpdateTokenUsageByCharacterChatId,

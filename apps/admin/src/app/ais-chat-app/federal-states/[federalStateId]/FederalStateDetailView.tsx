@@ -61,6 +61,8 @@ function transformToFederalStateEditForm(federalState: FederalStateModel): Feder
       isCalculatorEnabled: federalState.featureToggles.isCalculatorEnabled ?? false,
       isSpeechModelEnabled: federalState.featureToggles.isSpeechModelEnabled ?? false,
       isJsxGraphEnabled: federalState.featureToggles.isJsxGraphEnabled ?? false,
+      isTeacherFeaturesForStudentsEnabled:
+        federalState.featureToggles.isTeacherFeaturesForStudentsEnabled ?? false,
       isSharedPageLocaleDetectionEnabled:
         federalState.featureToggles.isSharedPageLocaleDetectionEnabled ?? true,
     },
@@ -235,6 +237,12 @@ export function FederalStateView(props: FederalStateViewProps) {
             name="featureToggles.isStudentAccessEnabled"
             label="Zugriff für Lernende erlaubt?"
             description="Erlaubt den Zugriff auch für Lernende."
+            control={control}
+          />
+          <FormFieldCheckbox
+            name="featureToggles.isTeacherFeaturesForStudentsEnabled"
+            label="Lehrkraft-Funktionen für Lernende freischalten"
+            description="Lernende sehen Assistenten, Lernszenarien, Dialogpartner und den Hilfe-Chat wie Lehrkräfte, soweit diese hier aktiviert sind. Das Budget für Lernende bleibt unverändert."
             control={control}
           />
           <FormFieldCheckbox
