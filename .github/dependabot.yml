@@ -31,7 +31,9 @@ updates:
 
   - package-ecosystem: 'docker-compose'
     directories:
-      - '/devops/docker'
+      # The deployment runs the compose file in the repository root. /devops/docker comes from
+      # the upstream project and is not used here.
+      - '/'
     labels: ['dependencies']
     schedule:
       interval: 'weekly'
@@ -46,11 +48,13 @@ updates:
     ignore:
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
-      # remark-docx 0.5 changed its API: apps/chat-bot/src/utils/files/markdown-docx.ts no longer
-      # compiles. Dependabot treats 0.3 -> 0.5 as a minor update; patches of 0.3 still come through.
-      # Update it in its own pull request together with the code change.
+      # docx and remark-docx are held together. pnpm-workspace.yaml pins the docx of remark-docx
+      # to 9.7.1 (see the comment there), and the app must use that same copy: with a second copy
+      # apps/chat-bot/src/utils/files/markdown-docx.ts no longer compiles and the Word export can
+      # lose content. remark-docx 0.5 also changed its API. Update both in one pull request
+      # together with the code change.
+      - dependency-name: 'docx'
       - dependency-name: 'remark-docx'
-        update-types: ['version-update:semver-minor', 'version-update:semver-major']
     groups:
       # Group safe, non-breaking bumps to reduce PRs; split by dependency-type
       # so each group's updater job has a smaller dependency graph to resolve
