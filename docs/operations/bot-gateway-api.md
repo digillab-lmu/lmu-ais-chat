@@ -36,7 +36,7 @@ Response `200`:
 }
 ```
 
-- `ok`: computed like the chat itself (`getUsedBudgetInCentByUser`, `getMaxBudgetInCentByUser`), with one grouped query per table instead of one query per user. Learning scenario usage does not count for students. `limitInCent` is the price limit of the role plus `bonusInCent`, the sum of all vouchers that raise the current month (top-ups and codes the user redeemed).
+- `ok`: computed like the chat itself (`getUsedBudgetInCentByUser`, `getMaxBudgetInCentByUser`), with one grouped query per table instead of one query per user. Learning scenario usage counts for every role, because students can own shared learning scenarios when their federal state enables teacher features. `limitInCent` is the price limit of the role plus `bonusInCent`, the sum of all vouchers that raise the current month (top-ups and codes the user redeemed).
 - `unknown_user`: the user has never signed in to the chat, so there is no `user_entity` row and no usage yet.
 - `forbidden`: the user belongs to another federal state.
 

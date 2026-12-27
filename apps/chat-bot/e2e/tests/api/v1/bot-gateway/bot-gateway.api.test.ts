@@ -160,8 +160,8 @@ test.describe('bot gateway usage and top-up', () => {
       });
     }
 
-    // students: 1.25 + 1.25 + 2.5, learning scenarios do not count; teachers: plus 4
-    expect(result.users.find((u) => u.userId === studentId)).toMatchObject({ usedInCent: 5 });
+    // both roles: 1.25 + 1.25 + 2.5 + 4 (learning scenarios count for students as well)
+    expect(result.users.find((u) => u.userId === studentId)).toMatchObject({ usedInCent: 9 });
     expect(result.users.find((u) => u.userId === teacherId)).toMatchObject({ usedInCent: 9 });
 
     expect(result.users.find((u) => u.userId === unknownUserId)).toEqual({

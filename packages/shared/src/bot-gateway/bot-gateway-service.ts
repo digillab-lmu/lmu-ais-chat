@@ -60,11 +60,10 @@ export async function getBotGatewayUsage({
       return { userId, status: 'forbidden' };
     }
 
-    // Same order of addition as getUsedBudgetInCentByUser; students have no shared chats.
-    const learningScenarioUsageInCent =
-      user.userRole !== 'student' ? (usage.learningScenarios.get(userId) ?? 0) : 0;
+    // Same order of addition as getUsedBudgetInCentByUser, for every role: students can own
+    // shared learning scenarios when their federal state enables teacher features.
     const usedInCent =
-      learningScenarioUsageInCent +
+      (usage.learningScenarios.get(userId) ?? 0) +
       (usage.characterSharedChats.get(userId) ?? 0) +
       (usage.chats.get(userId) ?? 0);
 

@@ -94,8 +94,8 @@ describe('getBotGatewayUsage', () => {
     });
 
     expect(result.users).toEqual([
-      // students: learning scenario usage does not count
-      { userId: STUDENT, status: 'ok', usedInCent: 10.5, limitInCent: 150, bonusInCent: 50 },
+      // learning scenario usage counts for students as well: 7 + 10.5
+      { userId: STUDENT, status: 'ok', usedInCent: 17.5, limitInCent: 150, bonusInCent: 50 },
       { userId: TEACHER, status: 'ok', usedInCent: 6, limitInCent: 400, bonusInCent: 0 },
     ]);
     expect(new Date(result.periodStart).getTime()).toBeLessThan(
