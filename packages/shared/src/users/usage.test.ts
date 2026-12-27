@@ -10,7 +10,12 @@ vi.mock('@shared/users/user-budget-service', () => ({
   getUsedBudgetInCentByUser: vi.fn(),
 }));
 
+vi.mock('@shared/db/functions/federal-state', () => ({
+  dbGetFederalStateById: vi.fn(),
+}));
+
 import { sharedChatHasExpired } from './usage';
+import { dbGetFederalStateById } from '@shared/db/functions/federal-state';
 import { getMaxBudgetInCentByUser } from '@shared/users/user-budget-service';
 import {
   dbGetLearningScenarioChatUsageInCentByLearningScenarioId,
@@ -21,6 +26,7 @@ import { type FederalStateModel } from '@shared/federal-states/types';
 type TestSharedChatUser = {
   id: string;
   userRole: 'student' | 'teacher';
+  federalStateId?: string;
   federalState: FederalStateModel;
 };
 
@@ -340,5 +346,122 @@ describe('coverage for uncovered branches', () => {
     });
 
     expect(result).toBe(false);
+  });
+});
+
+describe('shared chats owned by students', () => {
+  afterEach(() => {
+    vi.clearAllMocks();
+  });
+
+  const federalStateWithTeacherFeatures = (enabled: boolean): FederalStateModel => ({
+    ...mockFederalState(),
+    featureToggles: {
+      ...mockFederalState().featureToggles,
+      isTeacherFeaturesForStudentsEnabled: enabled,
+    },
+  });
+
+  const databaseFederalState = (enabled: boolean) =>
+    federalStateWithTeacherFeatures(enabled) as unknown as Awaited<
+      ReturnType<typeof dbGetFederalStateById>
+    >;
+
+  // `federalState` stands for the copy in the session. It deliberately carries the opposite
+  // toggle value: the decision must follow the database, not the session.
+  const studentWithStaleSession = (enabledInDatabase: boolean) =>
+    ({
+      id: 'student-1',
+      userRole: 'student' as const,
+      federalStateId: 'state-1',
+      federalState: federalStateWithTeacherFeatures(!enabledInDatabase),
+    }) satisfies TestSharedChatUser;
+
+  const mockScenario = (): TestSharedLearningScenario => ({
+    id: 'scenario-1',
+    startedAt: new Date(),
+    expiredAt: new Date(new Date().getTime() + 60 * 60_000),
+    maxUsageTimeLimit: 60,
+    tokenPointsLimit: 10,
+  });
+
+  it.each([
+    { enabled: true, expected: false },
+    { enabled: false, expected: true },
+  ])(
+    'learning scenario below the limit: reached=$expected when the database says enabled=$enabled',
+    async ({ enabled, expected }) => {
+      const { sharedLearningScenarioChatHasReachedTokenPointsLimit } = await import('./usage');
+
+      vi.mocked(dbGetFederalStateById).mockResolvedValue(databaseFederalState(enabled));
+      vi.mocked(dbGetLearningScenarioChatUsageInCentByLearningScenarioId).mockResolvedValue(1);
+      vi.mocked(getMaxBudgetInCentByUser).mockResolvedValue(50);
+
+      const result = await sharedLearningScenarioChatHasReachedTokenPointsLimit({
+        user: studentWithStaleSession(enabled),
+        learningScenario: mockScenario(),
+      });
+
+      expect(result).toBe(expected);
+      expect(dbGetFederalStateById).toHaveBeenCalledWith('state-1');
+    },
+  );
+
+  it.each([
+    { enabled: true, expected: false },
+    { enabled: false, expected: true },
+  ])(
+    'character below the limit: reached=$expected when the database says enabled=$enabled',
+    async ({ enabled, expected }) => {
+      const { sharedCharacterChatHasReachedTokenPointsLimit } = await import('./usage');
+
+      vi.mocked(dbGetFederalStateById).mockResolvedValue(databaseFederalState(enabled));
+      vi.mocked(dbGetSharedCharacterChatUsageInCentByCharacterId).mockResolvedValue(1);
+      vi.mocked(getMaxBudgetInCentByUser).mockResolvedValue(50);
+
+      const result = await sharedCharacterChatHasReachedTokenPointsLimit({
+        user: studentWithStaleSession(enabled),
+        character: mockScenario(),
+      });
+
+      expect(result).toBe(expected);
+      expect(dbGetFederalStateById).toHaveBeenCalledWith('state-1');
+    },
+  );
+
+  it('student without federal state id has no teacher features and reads no federal state', async () => {
+    const { sharedLearningScenarioChatHasReachedTokenPointsLimit } = await import('./usage');
+    const student = {
+      id: 'student-1',
+      userRole: 'student' as const,
+      federalState: federalStateWithTeacherFeatures(true),
+    } satisfies TestSharedChatUser;
+
+    vi.mocked(dbGetLearningScenarioChatUsageInCentByLearningScenarioId).mockResolvedValue(1);
+    vi.mocked(getMaxBudgetInCentByUser).mockResolvedValue(50);
+
+    const result = await sharedLearningScenarioChatHasReachedTokenPointsLimit({
+      user: student,
+      learningScenario: mockScenario(),
+    });
+
+    expect(result).toBe(true);
+    expect(dbGetFederalStateById).not.toHaveBeenCalled();
+  });
+
+  it('student with teacher features is limited by the student budget', async () => {
+    const { sharedLearningScenarioChatHasReachedTokenPointsLimit } = await import('./usage');
+
+    vi.mocked(dbGetFederalStateById).mockResolvedValue(databaseFederalState(true));
+    // 10 % of a 50 cent budget is 5 cent
+    vi.mocked(dbGetLearningScenarioChatUsageInCentByLearningScenarioId).mockResolvedValue(6);
+    vi.mocked(getMaxBudgetInCentByUser).mockResolvedValue(50);
+
+    const result = await sharedLearningScenarioChatHasReachedTokenPointsLimit({
+      user: studentWithStaleSession(true),
+      learningScenario: mockScenario(),
+    });
+
+    expect(result).toBe(true);
   });
 });

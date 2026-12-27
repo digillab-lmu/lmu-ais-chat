@@ -4,6 +4,7 @@ import {
   dbGetLearningScenarioChatUsageInCentByLearningScenarioId,
 } from '@shared/db/functions/token-points';
 import { FederalStateModel } from '@shared/federal-states/types';
+import { userHasTeacherFeatures } from '@shared/auth/authorization-service';
 import {
   getMaxBudgetInCentByUser,
   getUsedBudgetInCentByUser,
@@ -16,6 +17,9 @@ import {
 type SharedChatUser = {
   id: string;
   userRole: 'student' | 'teacher';
+  // Teacher features of students are read from the database via this id (not from `federalState`,
+  // which may come from the session), so the toggle takes effect without a new login.
+  federalStateId?: string | null;
   federalState?: FederalStateModel | null;
 };
 
@@ -65,7 +69,7 @@ export async function sharedLearningScenarioChatHasReachedTokenPointsLimit({
   });
 
   if (
-    user.userRole === 'teacher' &&
+    (await userHasTeacherFeatures(user)) &&
     sharedChatUsageInCent <
       (await calculateSharedChatLimitInCent(user, learningScenario.tokenPointsLimit))
   ) {
@@ -94,7 +98,7 @@ export async function sharedCharacterChatHasReachedTokenPointsLimit({
   });
 
   if (
-    user.userRole === 'teacher' &&
+    (await userHasTeacherFeatures(user)) &&
     characterUsageInCent < (await calculateSharedChatLimitInCent(user, character.tokenPointsLimit))
   ) {
     return false;

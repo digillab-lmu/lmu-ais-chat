@@ -1,4 +1,5 @@
 import { UserModel } from '@shared/auth/user-model';
+import { dbGetFederalStateById } from '@shared/db/functions/federal-state';
 import {
   getConversation,
   getConversationMessages,
@@ -83,6 +84,11 @@ const { mockDbReturning, mockDbSet, mockDbUpdate, mockDbInsert, mockDbInsertValu
   },
 );
 vi.mock('@shared/db', () => ({ db: { insert: mockDbInsert, update: mockDbUpdate } }));
+vi.mock('@shared/db/functions/federal-state', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@shared/db/functions/federal-state')>()),
+  // Read by the teacher-features check for students. Unset = federal state without the toggle.
+  dbGetFederalStateById: vi.fn(),
+}));
 
 const mockUser = (userRole: 'student' | 'teacher' = 'teacher'): UserModel => ({
   id: generateUUID(),
@@ -97,6 +103,7 @@ const mockUser = (userRole: 'student' | 'teacher' = 'teacher'): UserModel => ({
 describe('assistant-service', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(dbGetFederalStateById).mockReset();
   });
 
   describe('NotFoundError scenarios', () => {
@@ -450,6 +457,34 @@ describe('assistant-service', () => {
           user: mockUser('student'),
         }),
       ).rejects.toThrow(ForbiddenError);
+    });
+
+    it('should throw ForbiddenError when the federal state disables teacher features for students - createNewAssistant', async () => {
+      const user = mockUser('student');
+      vi.mocked(dbGetFederalStateById).mockResolvedValue({
+        id: user.federalStateId,
+        featureToggles: { isTeacherFeaturesForStudentsEnabled: false },
+      } as never);
+
+      await expect(createNewAssistant({ user })).rejects.toThrow(ForbiddenError);
+    });
+
+    it('lets a student create an assistant when the federal state enables teacher features', async () => {
+      const user = mockUser('student');
+      vi.mocked(dbGetFederalStateById).mockResolvedValue({
+        id: user.federalStateId,
+        featureToggles: { isTeacherFeaturesForStudentsEnabled: true },
+      } as never);
+      vi.mocked(getUserSettings).mockResolvedValue({
+        defaultSpeechVoice: 'voice-b',
+        defaultIsSpeechOnly: true,
+      });
+      mockDbReturning.mockResolvedValue([{ id: generateUUID() } as AssistantSelectModel]);
+
+      await createNewAssistant({ user });
+
+      expect(dbGetFederalStateById).toHaveBeenCalledWith(user.federalStateId);
+      expect(mockDbInsertValues).toHaveBeenCalledWith(expect.objectContaining({ userId: user.id }));
     });
   });
 

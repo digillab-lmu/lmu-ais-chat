@@ -1,4 +1,5 @@
 import { UserAndContext } from '@/auth/types';
+import { userHasTeacherFeatures } from '@shared/auth/authorization-service';
 import { ChatMessage, SendMessageResult, createErrorResult } from '@/types/chat';
 import { convertMessageModelToMessage } from '@/utils/chat/messages';
 import { deepEqual } from '@/utils/object';
@@ -443,7 +444,9 @@ export async function sendChatMessage({
     character: activeCharacter,
     learningScenario: activeLearningScenario,
     assistant: activeAssistant,
-    isTeacher: user.userRole === 'teacher',
+    // Help chat text: describes the teacher features to everyone who has them. Read from the
+    // database (cached), not from the session, so the toggle takes effect without a new login.
+    isTeacher: await userHasTeacherFeatures(user),
     federalState: user.federalState,
     activeToolDefinitions: Object.values(tools.toolRegistry).map((entry) => entry.definition),
   });

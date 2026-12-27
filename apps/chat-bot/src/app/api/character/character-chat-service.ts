@@ -1,4 +1,5 @@
 import { getUserAndContextByUserId } from '@/auth/utils';
+import { hasTeacherFeatures } from '@shared/auth/teacher-features';
 import { ChatMessage, SendMessageResult, createErrorResult } from '@/types/chat';
 import { createTextStream } from '@/utils/streaming';
 import { checkProductAccess } from '@/utils/vidis/access';
@@ -75,7 +76,7 @@ export async function sendCharacterMessage({
     throw new Error(productAccess.errorType);
   }
 
-  if (teacherUserAndContext.userRole !== 'teacher') {
+  if (!hasTeacherFeatures(teacherUserAndContext)) {
     throw new Error('The user assigned to this chat is not a teacher');
   }
 

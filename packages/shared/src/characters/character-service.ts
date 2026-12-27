@@ -2,7 +2,8 @@ import { computeBlobHash } from '@ais-chat/shared-core/crypto/blob-hash';
 import {
   filterCommunitySharedByAssociatedSchool,
   filterReadableCustomChats,
-  requireTeacherRole,
+  requireTeacherFeaturesForUser,
+  TeacherFeaturesFederalStateId,
   verifyReadAccess,
   verifySuspensionState,
   verifyWriteAccess,
@@ -100,7 +101,7 @@ export const createNewCharacter = async ({
   templateId?: string;
   duplicateCharacterName?: string;
 }) => {
-  requireTeacherRole(user.userRole);
+  await requireTeacherFeaturesForUser(user);
 
   if (templateId !== undefined) {
     const sourceCharacter = await dbGetCharacterById({ characterId: templateId });
@@ -412,7 +413,7 @@ export const getActiveCharacterShareData = async ({
   federalState,
 }: {
   characterId: string;
-  user: Pick<UserModel, 'id' | 'userRole' | 'schoolIds'>;
+  user: Pick<UserModel, 'id' | 'userRole' | 'schoolIds' | 'federalStateId'>;
   federalState: FederalStateModel;
 }): Promise<{
   expiredAt: Date | null;
@@ -422,7 +423,7 @@ export const getActiveCharacterShareData = async ({
   tokenLimitExceeded: boolean;
 }> => {
   checkParameterUUID(characterId);
-  requireTeacherRole(user.userRole);
+  await requireTeacherFeaturesForUser(user);
 
   const { character } = await getCharacterInfo(characterId, user.id);
   verifyReadAccess({ item: character, user });
@@ -500,13 +501,14 @@ export const shareCharacter = async ({
   usageTimeLimitMinutes,
 }: {
   characterId: string;
-  user: Pick<UserModel, 'id' | 'userRole' | 'schoolIds'>;
+  // Also called by the admin API with a user from the database (federal state may be null).
+  user: Pick<UserModel, 'id' | 'userRole' | 'schoolIds'> & TeacherFeaturesFederalStateId;
   tokenPointsPercentageLimit: number;
   usageTimeLimitMinutes: number;
 }) => {
   checkParameterUUID(characterId);
   // Authorization check: user must be a teacher and owner of the character or it is global
-  requireTeacherRole(user.userRole);
+  await requireTeacherFeaturesForUser(user);
 
   const { character } = await getCharacterInfo(characterId, user.id);
   verifyReadAccess({
@@ -554,11 +556,12 @@ export const unshareCharacter = async ({
   user,
 }: {
   characterId: string;
-  user: Pick<UserModel, 'id' | 'userRole'>;
+  // Also called by the admin API on behalf of a teacher, without a federal state.
+  user: Pick<UserModel, 'id' | 'userRole'> & TeacherFeaturesFederalStateId;
 }) => {
   checkParameterUUID(characterId);
   // Authorization check: user must be a teacher and owner of the sharing itself
-  requireTeacherRole(user.userRole);
+  await requireTeacherFeaturesForUser(user);
 
   const share = await dbGetLatestManageableCharacterShare({
     characterId,
@@ -589,10 +592,10 @@ export const extendCharacterShareExpiration = async ({
 }: {
   characterId: string;
   additionalTimeInMinutes: number;
-  user: Pick<UserModel, 'id' | 'userRole' | 'schoolIds'>;
+  user: Pick<UserModel, 'id' | 'userRole' | 'schoolIds' | 'federalStateId'>;
 }) => {
   checkParameterUUID(characterId);
-  requireTeacherRole(user.userRole);
+  await requireTeacherFeaturesForUser(user);
 
   const { character } = await getCharacterInfo(characterId, user.id);
   verifyReadAccess({ item: character, user });
@@ -642,10 +645,10 @@ export const updateCharacterShareTokenPointsLimit = async ({
 }: {
   characterId: string;
   tokenPointsPercentageLimit: number;
-  user: Pick<UserModel, 'id' | 'userRole' | 'schoolIds'>;
+  user: Pick<UserModel, 'id' | 'userRole' | 'schoolIds' | 'federalStateId'>;
 }) => {
   checkParameterUUID(characterId);
-  requireTeacherRole(user.userRole);
+  await requireTeacherFeaturesForUser(user);
 
   const { character } = await getCharacterInfo(characterId, user.id);
   verifyReadAccess({ item: character, user });
@@ -750,7 +753,7 @@ export const getCharacterForEditView = async ({
   federalState,
 }: {
   characterId: string;
-  user: Pick<UserModel, 'id' | 'schoolIds' | 'userRole'>;
+  user: Pick<UserModel, 'id' | 'schoolIds' | 'userRole' | 'federalStateId'>;
   federalState: FederalStateModel;
 }): Promise<{
   character: CharacterOptionalShareDataModel;
@@ -761,7 +764,7 @@ export const getCharacterForEditView = async ({
   budgetUsedBySharedChat: number;
 }> => {
   checkParameterUUID(characterId);
-  requireTeacherRole(user.userRole);
+  await requireTeacherFeaturesForUser(user);
   const character = await dbGetCharacterByIdOptionalShareData({ characterId, user });
   if (!character) throw new NotFoundError('Character not found');
   verifyReadAccess({ item: character, user });
@@ -990,10 +993,10 @@ export async function downloadFileFromCharacter({
 }: {
   characterId: string;
   fileId: string;
-  user: Pick<UserModel, 'id' | 'userRole' | 'schoolIds'>;
+  user: Pick<UserModel, 'id' | 'userRole' | 'schoolIds' | 'federalStateId'>;
 }) {
   checkParameterUUID(characterId);
-  requireTeacherRole(user.userRole);
+  await requireTeacherFeaturesForUser(user);
   const { character } = await getCharacterInfo(characterId, user.id);
   if (!character) throw new NotFoundError('Character not found');
   verifyReadAccess({

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { dbGetFederalStateById } from '@shared/db/functions/federal-state';
 import {
   createNewCharacter,
   deleteCharacter,
@@ -118,6 +119,11 @@ const { mockDbReturning, mockDbSet, mockDbUpdate, mockDbInsert, mockDbInsertValu
   },
 );
 vi.mock('@shared/db', () => ({ db: { insert: mockDbInsert, update: mockDbUpdate } }));
+vi.mock('@shared/db/functions/federal-state', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@shared/db/functions/federal-state')>()),
+  // Read by the teacher-features check for students. Unset = federal state without the toggle.
+  dbGetFederalStateById: vi.fn(),
+}));
 
 const mockUser = (userRole: 'student' | 'teacher' = 'teacher') => ({
   id: generateUUID(),
@@ -141,6 +147,7 @@ const mockFederalState = (): FederalStateModel =>
 describe('character-service', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(dbGetFederalStateById).mockReset();
     // Set default mock return values for budget functions
     vi.mocked(getMaxBudgetInCentByUser).mockResolvedValue(500);
     vi.mocked(getUsedBudgetInCentByUser).mockResolvedValue(0);
@@ -518,6 +525,33 @@ describe('character-service', () => {
           user: mockUser('teacher'),
         }),
       ).rejects.toThrow(NotFoundError);
+    });
+
+    it('should throw ForbiddenError when the federal state disables teacher features for students - unshareCharacter', async () => {
+      const student = mockUser('student');
+      vi.mocked(dbGetFederalStateById).mockResolvedValue({
+        id: student.federalStateId,
+        featureToggles: { isTeacherFeaturesForStudentsEnabled: false },
+      } as never);
+
+      await expect(
+        unshareCharacter({ characterId: generateUUID(), user: student }),
+      ).rejects.toThrow(ForbiddenError);
+    });
+
+    it('lets a student past the role check when the federal state enables teacher features - unshareCharacter', async () => {
+      const student = mockUser('student');
+      vi.mocked(dbGetFederalStateById).mockResolvedValue({
+        id: student.federalStateId,
+        featureToggles: { isTeacherFeaturesForStudentsEnabled: true },
+      } as never);
+      vi.mocked(dbGetLatestManageableCharacterShare).mockResolvedValue(null as never);
+
+      // NotFoundError instead of ForbiddenError: the role check passed, there is just no share.
+      await expect(
+        unshareCharacter({ characterId: generateUUID(), user: student }),
+      ).rejects.toThrow(NotFoundError);
+      expect(dbGetFederalStateById).toHaveBeenCalledWith(student.federalStateId);
     });
   });
 

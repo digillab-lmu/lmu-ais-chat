@@ -2,6 +2,7 @@ import { computeBlobHash } from '@ais-chat/shared-core/crypto/blob-hash';
 import {
   filterCommunitySharedByAssociatedSchool,
   filterReadableCustomChats,
+  userHasTeacherFeatures,
   verifyReadAccess,
   verifySuspensionState,
   verifyWriteAccess,
@@ -236,7 +237,7 @@ export async function getAssistantsByOverviewFilter({
 /**
  * User creates a new assistant.
  * If a templateId is provided, the new assistant is created by copying the template.
- * Throws if the user is not a teacher.
+ * Throws if the user has no teacher features (teachers, or students where the federal state allows it).
  */
 export async function createNewAssistant({
   templateId,
@@ -247,7 +248,9 @@ export async function createNewAssistant({
   user: UserModel;
   duplicateAssistantName?: string;
 }) {
-  if (user.userRole !== 'teacher') throw new ForbiddenError('Not authorized to create assistant');
+  if (!(await userHasTeacherFeatures(user))) {
+    throw new ForbiddenError('Not authorized to create assistant');
+  }
 
   if (templateId !== undefined) {
     const sourceAssistant = await dbGetAssistantById({ assistantId: templateId });
