@@ -3,7 +3,7 @@ import { type UserAndContext } from '@/auth/types';
 import { getUserAndContextByUserId } from '@/auth/utils';
 import { checkProductAccess } from '@/utils/vidis/access';
 import { TokenPointsExceededError } from '@ais-chat/ai-core';
-import { requireTeacherRole } from '@shared/auth/authorization-service';
+import { requireTeacherFeatures } from '@shared/auth/authorization-service';
 import { dbUpdateTokenUsageByCharacterChatId } from '@shared/db/functions/character';
 import { dbUpdateTokenUsageBySharedLearningScenarioId } from '@shared/db/functions/learning-scenario';
 import { ForbiddenError, NotFoundError } from '@shared/error';
@@ -138,7 +138,7 @@ async function verifySharedChatSpeechAccess({
     throw new ForbiddenError(`Owner has no product access: ${productAccess.errorType}`);
   }
 
-  requireTeacherRole(teacher.userRole);
+  requireTeacherFeatures({ userRole: teacher.userRole, federalState: teacher.federalState });
 
   if (
     teacher.federalState.featureToggles.isSpeechModelEnabled !== true ||

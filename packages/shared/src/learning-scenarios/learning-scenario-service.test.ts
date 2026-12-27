@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { dbGetFederalStateById } from '@shared/db/functions/federal-state';
 import {
   createNewLearningScenario,
   createNewLearningScenarioFromTemplate,
@@ -109,6 +110,11 @@ const { mockDbReturning, mockDbSet, mockDbUpdate, mockDbInsert, mockDbInsertValu
   },
 );
 vi.mock('@shared/db', () => ({ db: { insert: mockDbInsert, update: mockDbUpdate } }));
+vi.mock('@shared/db/functions/federal-state', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@shared/db/functions/federal-state')>()),
+  // Read by the teacher-features check for students. Unset = federal state without the toggle.
+  dbGetFederalStateById: vi.fn(),
+}));
 vi.mock('../users/user-budget-service', () => ({
   getMaxBudgetInCentByUser: vi.fn(),
   getUsedBudgetInCentByUser: vi.fn(),
@@ -277,6 +283,7 @@ function buildFunctionList(
 describe('learning-scenario-service', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(dbGetFederalStateById).mockReset();
     // Set default mock return values for budget functions
     vi.mocked(getMaxBudgetInCentByUser).mockResolvedValue(500);
     vi.mocked(getUsedBudgetInCentByUser).mockResolvedValue(0);
@@ -408,6 +415,37 @@ describe('learning-scenario-service', () => {
         await expect(testFunction()).rejects.toThrow(ForbiddenError);
       },
     );
+
+    it.each(buildFunctionList({ user: student }, 'read', 'write', 'unshare'))(
+      'should throw ForbiddenError when the federal state disables teacher features for students - $functionName',
+      async ({ testFunction }) => {
+        vi.mocked(dbGetFederalStateById).mockResolvedValue({
+          id: student.federalStateId,
+          featureToggles: { isTeacherFeaturesForStudentsEnabled: false },
+        } as never);
+
+        await expect(testFunction()).rejects.toThrow(ForbiddenError);
+      },
+    );
+
+    it('lets a student create a learning scenario when the federal state enables teacher features', async () => {
+      vi.mocked(dbGetFederalStateById).mockResolvedValue({
+        id: student.federalStateId,
+        featureToggles: { isTeacherFeaturesForStudentsEnabled: true },
+      } as never);
+      vi.mocked(getUserSettings).mockResolvedValue({
+        defaultSpeechVoice: 'voice-b',
+        defaultIsSpeechOnly: true,
+      });
+      mockDbReturning.mockResolvedValue([{ id: generateUUID() }]);
+
+      await createNewLearningScenario({ modelId: generateUUID(), user: student });
+
+      expect(dbGetFederalStateById).toHaveBeenCalledWith(student.federalStateId);
+      expect(mockDbInsertValues).toHaveBeenCalledWith(
+        expect.objectContaining({ userId: student.id }),
+      );
+    });
   });
 
   describe('sharing updates preserve updatedAt', () => {

@@ -44,6 +44,7 @@ const mocks = vi.hoisted(() => ({
   dbInsertChatContentBatchMock: vi.fn(),
   dbInsertConversationUsageMock: vi.fn(),
   dbUpdateLastUsedModelByUserIdMock: vi.fn(),
+  dbGetFederalStateByIdMock: vi.fn(),
   dbGetAttachedFileByEntityIdMock: vi.fn(),
   dbVerifyFileOwnerMock: vi.fn(),
   linkFilesToConversationMock: vi.fn(),
@@ -126,6 +127,10 @@ vi.mock('@shared/db/functions/token-usage', () => ({
 
 vi.mock('@shared/db/functions/user', () => ({
   dbUpdateLastUsedModelByUserId: mocks.dbUpdateLastUsedModelByUserIdMock,
+}));
+
+vi.mock('@shared/db/functions/federal-state', () => ({
+  dbGetFederalStateById: mocks.dbGetFederalStateByIdMock,
 }));
 
 vi.mock('@shared/db/functions/files', () => ({
@@ -490,6 +495,47 @@ describe('sendChatMessage', () => {
       ]),
     );
   });
+
+  it.each([
+    { enabledInDatabase: true, expectedIsTeacher: true },
+    { enabledInDatabase: false, expectedIsTeacher: false },
+  ])(
+    'help chat text for students follows the database toggle (enabled=$enabledInDatabase), not the session',
+    async ({ enabledInDatabase, expectedIsTeacher }) => {
+      const { sendChatMessage } = await import('./chat-service');
+      const baseUser = createUser();
+      // The session copy carries the opposite value: only the database may decide.
+      const student = {
+        ...baseUser,
+        userRole: 'student',
+        federalStateId: 'federal-state-1',
+        federalState: {
+          ...baseUser.federalState,
+          featureToggles: {
+            ...baseUser.federalState.featureToggles,
+            isTeacherFeaturesForStudentsEnabled: !enabledInDatabase,
+          },
+        },
+      } as UserAndContext;
+      mocks.dbGetFederalStateByIdMock.mockResolvedValue({
+        id: 'federal-state-1',
+        featureToggles: { isTeacherFeaturesForStudentsEnabled: enabledInDatabase },
+      });
+
+      const result = await sendChatMessage({
+        conversationId: conversation.id,
+        messages,
+        modelId: mainModel.id,
+        user: student,
+      });
+      await collectTextStream(result.stream);
+
+      expect(mocks.dbGetFederalStateByIdMock).toHaveBeenCalledWith('federal-state-1');
+      expect(mocks.constructChatSystemPromptMock).toHaveBeenCalledWith(
+        expect.objectContaining({ isTeacher: expectedIsTeacher }),
+      );
+    },
+  );
 
   it('persists usage that was already billed when the generation fails', async () => {
     mocks.runAgentLoopMock.mockImplementationOnce(

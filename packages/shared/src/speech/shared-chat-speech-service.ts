@@ -1,4 +1,4 @@
-import { requireTeacherRole } from '@shared/auth/authorization-service';
+import { requireTeacherFeatures } from '@shared/auth/authorization-service';
 import { UserModel } from '@shared/auth/user-model';
 import { dbUpdateTokenUsageByCharacterChatId } from '@shared/db/functions/character';
 import { dbUpdateTokenUsageBySharedLearningScenarioId } from '@shared/db/functions/learning-scenario';
@@ -87,7 +87,7 @@ function createSharedChatSpeechStrategy({
       entityType,
     }),
     checkAccess: async () => {
-      requireTeacherRole(user.userRole);
+      requireTeacherFeatures({ userRole: user.userRole, federalState });
 
       if (entity.isDeleted) {
         throw new ForbiddenError('Shared chat has been deleted');

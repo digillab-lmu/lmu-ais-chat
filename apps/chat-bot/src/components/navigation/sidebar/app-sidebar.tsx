@@ -21,6 +21,7 @@ import {
 import { AppMenuItem } from './app-menu-item';
 import LogoWithName from '@/assets/logo-with-name.svg';
 import { HELP_MODE_ASSISTANT_ID } from '@shared/db/const';
+import { hasTeacherFeatures } from '@shared/auth/teacher-features';
 import { useTranslations } from 'next-intl';
 import { MyTokenPoints } from './my-token-points';
 import { FederalStateModel } from '@shared/federal-states/types';
@@ -41,6 +42,7 @@ export function AppSidebar({ federalState, user, usedBudget, maxBudget }: AppSid
   const { toggleSidebar, open } = useSidebar();
   const t = useTranslations('sidebar');
   const [sidebarContentEl, setSidebarContentEl] = useState<HTMLDivElement | null>(null);
+  const teacherFeatures = hasTeacherFeatures({ userRole: user.userRole, federalState });
 
   return (
     <Sidebar>
@@ -74,7 +76,7 @@ export function AppSidebar({ federalState, user, usedBudget, maxBudget }: AppSid
                     text={t('new-image')}
                   />
                 )}
-                {user.userRole === 'teacher' && federalState.featureToggles?.isCustomGptEnabled && (
+                {teacherFeatures && federalState.featureToggles?.isCustomGptEnabled && (
                   <AppMenuItem
                     href="/assistants"
                     icon={<LegoSmileyIcon />}
@@ -82,19 +84,18 @@ export function AppSidebar({ federalState, user, usedBudget, maxBudget }: AppSid
                   />
                 )}
                 <SidebarSeparator className="my-6" />
-                {user.userRole === 'teacher' &&
-                  federalState.featureToggles?.isSharedChatEnabled && (
-                    <AppMenuItem
-                      href="/learning-scenarios"
-                      icon={<MountainsIcon />}
-                      text={t('learning-scenarios')}
-                    />
-                  )}
-                {user.userRole === 'teacher' && federalState.featureToggles?.isCharacterEnabled && (
+                {teacherFeatures && federalState.featureToggles?.isSharedChatEnabled && (
+                  <AppMenuItem
+                    href="/learning-scenarios"
+                    icon={<MountainsIcon />}
+                    text={t('learning-scenarios')}
+                  />
+                )}
+                {teacherFeatures && federalState.featureToggles?.isCharacterEnabled && (
                   <AppMenuItem href="/characters" icon={<StudentIcon />} text={t('characters')} />
                 )}
                 <SidebarSeparator className="my-6" />
-                {user.userRole === 'teacher' && federalState.featureToggles?.isCustomGptEnabled && (
+                {teacherFeatures && federalState.featureToggles?.isCustomGptEnabled && (
                   <AppMenuItem
                     href={`/assistants/d/${HELP_MODE_ASSISTANT_ID}`}
                     icon={<QuestionIcon />}

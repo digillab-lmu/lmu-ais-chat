@@ -1,6 +1,8 @@
 import { ForbiddenError } from '@shared/error';
 import { UserRole } from '@shared/db/schema';
+import { dbGetFederalStateById } from '@shared/db/functions/federal-state';
 import { UserModel } from './user-model';
+import { hasTeacherFeatures, TeacherFeaturesFederalState } from './teacher-features';
 
 type AuthorizedItem = {
   isSchoolShared: boolean;
@@ -97,6 +99,38 @@ export function filterCommunitySharedByAssociatedSchool<
 export function requireTeacherRole(userRole: UserRole) {
   // allow teacher role
   if (userRole === 'teacher') return;
+
+  throw new ForbiddenError('Only teachers are allowed ');
+}
+
+/** Like `requireTeacherRole`, but also lets students through if their federal state allows it. */
+export function requireTeacherFeatures(params: {
+  userRole: UserRole;
+  federalState?: TeacherFeaturesFederalState;
+}) {
+  if (hasTeacherFeatures(params)) return;
+
+  throw new ForbiddenError('Only teachers are allowed ');
+}
+
+export type TeacherFeaturesFederalStateId = { federalStateId?: string | null };
+type TeacherFeaturesUser = Pick<UserModel, 'userRole'> & TeacherFeaturesFederalStateId;
+
+/**
+ * For callers that only know the user, not the federal state: loads the federal state for
+ * students. A student without a federal state id has no teacher features.
+ */
+export async function userHasTeacherFeatures(user: TeacherFeaturesUser): Promise<boolean> {
+  if (user.userRole === 'teacher') return true;
+  if (!user.federalStateId) return false;
+
+  const federalState = await dbGetFederalStateById(user.federalStateId);
+  return hasTeacherFeatures({ userRole: user.userRole, federalState });
+}
+
+/** Like `requireTeacherFeatures`, for callers that only know the user. */
+export async function requireTeacherFeaturesForUser(user: TeacherFeaturesUser) {
+  if (await userHasTeacherFeatures(user)) return;
 
   throw new ForbiddenError('Only teachers are allowed ');
 }

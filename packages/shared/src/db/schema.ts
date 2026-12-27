@@ -235,6 +235,8 @@ export const federalStateFeatureTogglesSchema = z.object({
   isCalculatorEnabled: z.boolean().optional(),
   isSpeechModelEnabled: z.boolean().optional(),
   isJsxGraphEnabled: z.boolean().optional(),
+  // Off unless set explicitly: no default, so `parse({})` for a new federal state leaves it unset.
+  isTeacherFeaturesForStudentsEnabled: z.boolean().optional(),
 });
 export type FederalStateFeatureToggles = z.infer<typeof federalStateFeatureTogglesSchema>;
 
