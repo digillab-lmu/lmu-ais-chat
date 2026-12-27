@@ -1,4 +1,5 @@
 import { isImageFile } from '@/utils/files/generic';
+import { getAttachmentContentType } from '@shared/files/content-type';
 import { getReadOnlySignedUrl } from '@shared/s3';
 
 type SerializableMessage = {
@@ -32,7 +33,7 @@ export async function serializeMessages({
             url: await getReadOnlySignedUrl({
               key: `message_attachments/${file.id}`,
               filename: file.name,
-              contentType: file.type,
+              contentType: getAttachmentContentType(file.type),
               attachment: false,
               options: { expiresIn: 300 },
             }),
