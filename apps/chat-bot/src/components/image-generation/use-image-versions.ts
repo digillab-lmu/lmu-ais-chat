@@ -39,8 +39,6 @@ async function buildInitialVersions(
       try {
         const signedUrl = await getReadOnlySignedUrlAction({
           key: `message_attachments/${imageFile.id}`,
-          contentType: imageFile.type,
-          attachment: false,
         });
 
         if (!signedUrl) return null;
