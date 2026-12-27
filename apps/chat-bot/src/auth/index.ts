@@ -6,10 +6,12 @@ import {
 } from './providers/vidis-provider';
 import { getUserAndContextByUserId } from './utils';
 import { UserAndContext, userAndContextSchema } from './types';
-import { logDebug, logError, logInfo, logWarning } from '@shared/logging';
+import { logError, logInfo, logWarning } from '@shared/logging';
 import { sessionBlockList } from './session';
 import { generateErrorUrl } from '@shared/auth/authentication-service';
 import { AUTH_COOKIES } from './cookies';
+import { createAuthLogger } from './logger';
+import { env } from '@/env';
 
 declare module 'next-auth' {
   interface Session {
@@ -36,18 +38,8 @@ const result = NextAuth({
     strategy: 'jwt',
     maxAge: SESSION_LIFETIME_SECONDS,
   },
-  logger: {
-    error(error) {
-      logError(`Error in nextauth`, error);
-    },
-    warn(code) {
-      const url = `https://warnings.authjs.dev`;
-      logWarning(`Warning from nextauth: ${code}. Read more: ${url}`);
-    },
-    debug(message, metadata) {
-      logDebug(message, { metadata });
-    },
-  },
+  debug: env.authDebug,
+  logger: createAuthLogger(env.authDebug),
   trustHost: true,
   // https://next-auth.js.org/configuration/callbacks
   callbacks: {
