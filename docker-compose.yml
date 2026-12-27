@@ -179,7 +179,7 @@ services:
       start_period: 10s
 
   ais-rustfs:
-    image: rustfs/rustfs@sha256:fa19210ac4697c79d7ccca1ec9b0eb91aebacc6691991ffb14014bb3c67e6cc3
+    image: rustfs/rustfs@sha256:2b7ab5b97481d4670de29826b09999ec809ad94e1825cec39642023477742620
     container_name: ais-rustfs
     restart: unless-stopped
     ports:
