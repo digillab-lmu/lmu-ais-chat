@@ -142,8 +142,8 @@ importers:
         specifier: 10.17.0
         version: 10.17.0(jiti@2.7.0)
       playwright-smart-reporter:
-        specifier: 4.0.1
-        version: 4.0.1(@axe-core/playwright@4.14.1(playwright-core@1.66.1))(@cfworker/json-schema@4.1.1)(@playwright/test@1.66.1)(playwright-core@1.66.1)(zod@4.6.7)
+        specifier: 4.0.3
+        version: 4.0.3(@axe-core/playwright@4.14.1(playwright-core@1.66.1))(@cfworker/json-schema@4.1.1)(@playwright/test@1.66.1)(playwright-core@1.66.1)(zod@4.6.7)
       postcss:
         specifier: 8.5.35
         version: 8.5.35
@@ -242,8 +242,8 @@ importers:
         specifier: 1.66.1
         version: 1.66.1
       '@sentry/esbuild-plugin':
-        specifier: 11.28.0
-        version: 11.28.0(rollup@4.64.7)(webpack@5.111.1(@swc/core@1.16.13(@swc/helpers@0.5.24))(esbuild@0.28.2)(postcss@8.5.25))
+        specifier: 11.29.0
+        version: 11.29.0(rollup@4.64.7)(webpack@5.111.1(@swc/core@1.16.13(@swc/helpers@0.5.24))(esbuild@0.28.2)(postcss@8.5.25))
       '@types/node':
         specifier: 24.19.5
         version: 24.19.5
@@ -525,8 +525,8 @@ importers:
         specifier: 15.5.13
         version: 15.5.13
       '@vitejs/plugin-react':
-        specifier: 6.3.1
-        version: 6.3.1(vite@8.3.1(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))
+        specifier: 6.4.0
+        version: 6.4.0(vite@8.3.1(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))
       '@vitest/coverage-v8':
         specifier: 5.1.2
         version: 5.1.2(vitest@5.1.2)
@@ -543,8 +543,8 @@ importers:
         specifier: 1.66.1
         version: 1.66.1
       playwright-smart-reporter:
-        specifier: 4.0.1
-        version: 4.0.1(@axe-core/playwright@4.14.1(playwright-core@1.66.1))(@cfworker/json-schema@4.1.1)(@playwright/test@1.66.1)(playwright-core@1.66.1)(zod@4.6.7)
+        specifier: 4.0.3
+        version: 4.0.3(@axe-core/playwright@4.14.1(playwright-core@1.66.1))(@cfworker/json-schema@4.1.1)(@playwright/test@1.66.1)(playwright-core@1.66.1)(zod@4.6.7)
       postcss:
         specifier: 8.5.35
         version: 8.5.35
@@ -2813,6 +2813,9 @@ packages:
   '@ioredis/commands@2.0.0':
     resolution: {integrity: sha512-vrx0AE/T0h7cRZwfo1M39Cr+ZhZrkf0V8mQN75wucKCxCLD9l/VX6no3gFvrLqD1IlG/1LtzWovqEw3t0Vr9zg==}
 
+  '@isaacs/nonrecursive-glob-match@1.1.11':
+    resolution: {integrity: sha512-sOusAQgGncjOTVw+B4F9fZOiyW4Azu+iMCg7zGOSCCUE6G3NgYL7FITkl2vb1sKbSTbZq+7vbd9OYqcGi4ls2g==}
+
   '@isaacs/nonrecursive-glob-match@1.1.8':
     resolution: {integrity: sha512-sm3aWXfsWRV8Q8EN1QAabxPrKoHPkqaXmjtCyMQQTcHCUMwHlddg9BJLJ0dChVyQZ9yEgo7o+hT5SrP+QR06ag==}
 
@@ -2826,8 +2829,8 @@ packages:
   '@jridgewell/remapping@2.3.5':
     resolution: {integrity: sha512-LI9u/+laYG4Ds1TDKSJW2YPrIlcVYOwi2fUC6xB43lueCjgxV4lffOCZCtYFiH6TNOX+tQKXx97T4IKHbhyHEQ==}
 
-  '@jridgewell/resolve-uri@3.1.2':
-    resolution: {integrity: sha512-bRISgCIjP20/tbWSPWMEi54QVPRZExkuD9lJL+UIxUKtwVJA8wW1Trb1jMs1RFXo1CBTNZ/5hpC9QvmKWdopKw==}
+  '@jridgewell/resolve-uri@3.1.3':
+    resolution: {integrity: sha512-lhTtjtoEArWBjismtfS761S9Hlyn+nIZqOZVYoZ1Xn82PMNMVnk+jj/NhC4fAXGTs7ydONcJiR5vyQBTMDu27g==}
     engines: {node: '>=6.0.0'}
 
   '@jridgewell/source-map@0.3.11':
@@ -4487,8 +4490,8 @@ packages:
     resolution: {integrity: sha512-uBC1k2ESZErHv+RfG6p9siHrtxv+QErDxL/jvEBZnoMV6OcWdZyWTGKcqrW7EjwlBiWkgVve1W7z8tNDDuVQxw==}
     engines: {node: '>=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0'}
 
-  '@sentry/bundler-plugins@11.28.0':
-    resolution: {integrity: sha512-wY5j8HxVQAx1q/h5oe7vboaC18RU9UdG7ZN2pTMb1eTKr1u5RbWOIDPvX5E2CiFqWm4+/JfDoe1bbaL23F4z9g==}
+  '@sentry/bundler-plugins@11.29.0':
+    resolution: {integrity: sha512-pUFOLnzddMx5yqxrcdvEjBe40z/k0qwhbbegUNxp+M3w/IOkxZNhFdfMIneSPiXtkTMapbGAqmHInfoyFVxnRQ==}
     engines: {node: '>=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0'}
     peerDependencies:
       rollup: '>=3.2.0'
@@ -4537,16 +4540,16 @@ packages:
     resolution: {integrity: sha512-JMjECG8vRRZUffebxoqx9BVorVd0J0u4t9xJGY3E2VAGce47v/C6JutV+5muoEXHgDrx68OnMFaQA8qNeD/0tw==}
     engines: {node: '>=14'}
 
-  '@sentry/core@11.28.0':
-    resolution: {integrity: sha512-IebFgw19/TPNorKvUY9GFjwTnKt5nSbgoc9qJLmsKIBMwMpQrCCN4JTjA/lG0hGCZarNPDrtRiqxBH/uxVsUUg==}
+  '@sentry/core@11.29.0':
+    resolution: {integrity: sha512-+jenCtqbdbBlX8Zhb9TF4ysq3nfUoSj8+afgK3SNqkUY5rlrQcPAHFYlwNCy6+mrheIIlbwMgDa0G3zoQ7xAhQ==}
     engines: {node: '>=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0'}
 
   '@sentry/core@11.8.0':
     resolution: {integrity: sha512-4MVTthk6C/1oQFjbVIfygHyNkx2YGbwNLml0kJji0vjJXy6ZNls9zdIp0FTBTi4e3189IcSc5OXD4qcJdmEeKA==}
     engines: {node: '>=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0'}
 
-  '@sentry/esbuild-plugin@11.28.0':
-    resolution: {integrity: sha512-CUdvRv581DT/jSFEhn97+9Mfs/TcHVENqRIfs6CY3dc2xad9OFvpunKLdBs9rs803FpTSxuMN+cGrlJ8xF/uTg==}
+  '@sentry/esbuild-plugin@11.29.0':
+    resolution: {integrity: sha512-fLvEiNF5+1ZEOhz1VLoqSqRO2/U2oLZfGEwk8rPh9f0GnrUBlkvbqnZoT9DNvrxywupCJPcu+olk7PAOWt+5QA==}
     engines: {node: '>=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0'}
 
   '@sentry/feedback@11.8.0':
@@ -5524,13 +5527,13 @@ packages:
     resolution: {integrity: sha512-59PBFx3T+k5hLTEWa3ggiMpGRz1OVvl9eN8SUai+A43IsqiOuAe7qPBf+cray/Fj6mkgnxm/D7IAtjc8zSHi7g==}
     engines: {node: '>= 18'}
 
-  '@vitejs/plugin-react@6.3.1':
-    resolution: {integrity: sha512-kYc/mQZ8hnpFXNJXdrbm6kUbLya+V+Q5o3V2j06tR+4lVSyY9Pgx0eBw+eYTVseNUiMY2hr/3PM/EHVOYNKuHw==}
+  '@vitejs/plugin-react@6.4.0':
+    resolution: {integrity: sha512-U2On1kEbvl6L9okr8m5FMTwYmw/FWRStnoiDDJ0LrQFX7MlwliwaauD8xlBwCRGc+GcqqNdymcKd0fdDpAnbfw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     peerDependencies:
       '@rolldown/plugin-babel': ^0.1.7 || ^0.2.0 || ^0.3.0
       babel-plugin-react-compiler: ^1.0.0
-      oxc-transform-react: '>=0.152.0 <0.157.0'
+      oxc-transform-react: '>=0.152.0 <0.165.0'
       vite: ^8.0.0
     peerDependenciesMeta:
       '@rolldown/plugin-babel':
@@ -8110,8 +8113,8 @@ packages:
     resolution: {integrity: sha512-U4N8FgzmWxc8k1VH8Kr6lQg18U7Fjvby6wXHVRX/ZZ7IwWbRMgrRbP0Wrb5q5NVinryp4SQampHKdvtecItxUg==}
     engines: {node: 20 || >=22}
 
-  lru-cache@11.6.0:
-    resolution: {integrity: sha512-YkzBl7mf6lJnQyG73hQg/cP4ScPVne3glI5MWlBRdHawpugolNHSQE6hQQ98JhSLldiMpC0JC38DUgZsKqXrDQ==}
+  lru-cache@11.6.6:
+    resolution: {integrity: sha512-Heyr7jU6mBSH7OHibrSrq9YqnGbWmIoYpJgGwhht+5bKBRHK1yPNf/OFk+1MnWTewID1IoALBqctcte5zvu/Kw==}
     engines: {node: 20 || >=22}
 
   lru-cache@5.1.1:
@@ -8141,6 +8144,9 @@ packages:
 
   magic-string@1.5.1:
     resolution: {integrity: sha512-moag5MKy0yEu7j9XCuhob2sKCCnflNEAS3hIDi1Pra8zmU+V+A2rLXYzIvibdYWyAXW6ZPhYBMcgGsweR+uEWA==}
+
+  magic-string@1.5.3:
+    resolution: {integrity: sha512-0sEF9Kk18C0lziFk/Dkn8b3q4pCSNp19gNJeWY1FfjMFAjIgq/PgGCq9qzwoTRSVNRkR+lNG0lM7wnsncgmB1w==}
 
   magicast@0.5.5:
     resolution: {integrity: sha512-UicdXN8zQ3JHlxVq+28afMXPr1z7WNY6+7EJnzTdQWkTAlMLF5fNCCKxJHBQwGaNGR11581EiQmQzx73+MvszA==}
@@ -8376,6 +8382,10 @@ packages:
 
   minimatch@11.0.17:
     resolution: {integrity: sha512-SdnhZOAOPrdJXUaAO1pFPHYX7qNmY7hqNPyPvIog8rB9hf4C0cHb0LIM6mAOK1dxZ/A+B3L4NrlfbXoZHkco1Q==}
+    engines: {node: 20 || >=22}
+
+  minimatch@11.0.23:
+    resolution: {integrity: sha512-WHiydKyU5ZyO/Oyu3Cvgzx/P6Gxh8B7Gef9f+AprkOKVyFkCFuxPxvf1zCG1RUiQ1XkKINqazRCtpQSWgAm4Hw==}
     engines: {node: 20 || >=22}
 
   minimatch@3.1.5:
@@ -8947,8 +8957,8 @@ packages:
     engines: {node: '>=20'}
     hasBin: true
 
-  playwright-smart-reporter@4.0.1:
-    resolution: {integrity: sha512-2VA5h+QcqydwPZXaUipSi6p1pga9Go8VWAfCUoEd/fXt7R5xvEI8jPDyMCeMRF20/o2q6G0G6pFktBwpKwf/UA==}
+  playwright-smart-reporter@4.0.3:
+    resolution: {integrity: sha512-LwyAH0Vcszhcx5MBux9nsYKOuuH3yo5kyNlfVXyABO6snok3YBTMBu863G/AlKBMUk4hI7dTYLAuMhrifBQXtg==}
     hasBin: true
     peerDependencies:
       '@axe-core/playwright': '>=4.0.0'
@@ -10626,14 +10636,14 @@ snapshots:
       '@csstools/css-color-parser': 4.2.6(@csstools/css-parser-algorithms@4.0.2(@csstools/css-tokenizer@4.0.2))(@csstools/css-tokenizer@4.0.2)
       '@csstools/css-parser-algorithms': 4.0.2(@csstools/css-tokenizer@4.0.2)
       '@csstools/css-tokenizer': 4.0.2
-      lru-cache: 11.6.0
+      lru-cache: 11.6.6
 
   '@asamuzakjp/dom-selector@10.0.3':
     dependencies:
       bidi-js: 1.1.0
       css-tree: 3.2.1
       is-potential-custom-element-name: 1.0.1
-      lru-cache: 11.6.0
+      lru-cache: 11.6.6
 
   '@auth/core@0.41.3':
     dependencies:
@@ -12352,6 +12362,8 @@ snapshots:
 
   '@ioredis/commands@2.0.0': {}
 
+  '@isaacs/nonrecursive-glob-match@1.1.11': {}
+
   '@isaacs/nonrecursive-glob-match@1.1.8': {}
 
   '@jest/schemas@30.5.0':
@@ -12368,7 +12380,7 @@ snapshots:
       '@jridgewell/gen-mapping': 0.3.13
       '@jridgewell/trace-mapping': 0.3.31
 
-  '@jridgewell/resolve-uri@3.1.2': {}
+  '@jridgewell/resolve-uri@3.1.3': {}
 
   '@jridgewell/source-map@0.3.11':
     dependencies:
@@ -12380,7 +12392,7 @@ snapshots:
 
   '@jridgewell/trace-mapping@0.3.31':
     dependencies:
-      '@jridgewell/resolve-uri': 3.1.2
+      '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
 
   '@keyv/bigmap@1.3.1(keyv@5.6.0)':
@@ -13825,11 +13837,11 @@ snapshots:
       '@sentry/replay': 11.8.0
       '@sentry/replay-canvas': 11.8.0
 
-  '@sentry/bundler-plugins@11.28.0(rollup@4.64.7)(webpack@5.111.1(@swc/core@1.16.13(@swc/helpers@0.5.24))(esbuild@0.28.2)(postcss@8.5.25))':
+  '@sentry/bundler-plugins@11.29.0(rollup@4.64.7)(webpack@5.111.1(@swc/core@1.16.13(@swc/helpers@0.5.24))(esbuild@0.28.2)(postcss@8.5.25))':
     dependencies:
-      '@sentry/core': 11.28.0
+      '@sentry/core': 11.29.0
       glob: 14.0.9
-      magic-string: 1.5.1
+      magic-string: 1.5.3
       oxc-parser: 0.152.0
       sentry: 0.50.0
     optionalDependencies:
@@ -13907,7 +13919,7 @@ snapshots:
 
   '@sentry/conventions@0.38.0': {}
 
-  '@sentry/core@11.28.0':
+  '@sentry/core@11.29.0':
     dependencies:
       '@sentry/conventions': 0.38.0
 
@@ -13915,9 +13927,9 @@ snapshots:
     dependencies:
       '@sentry/conventions': 0.27.0
 
-  '@sentry/esbuild-plugin@11.28.0(rollup@4.64.7)(webpack@5.111.1(@swc/core@1.16.13(@swc/helpers@0.5.24))(esbuild@0.28.2)(postcss@8.5.25))':
+  '@sentry/esbuild-plugin@11.29.0(rollup@4.64.7)(webpack@5.111.1(@swc/core@1.16.13(@swc/helpers@0.5.24))(esbuild@0.28.2)(postcss@8.5.25))':
     dependencies:
-      '@sentry/bundler-plugins': 11.28.0(rollup@4.64.7)(webpack@5.111.1(@swc/core@1.16.13(@swc/helpers@0.5.24))(esbuild@0.28.2)(postcss@8.5.25))
+      '@sentry/bundler-plugins': 11.29.0(rollup@4.64.7)(webpack@5.111.1(@swc/core@1.16.13(@swc/helpers@0.5.24))(esbuild@0.28.2)(postcss@8.5.25))
     transitivePeerDependencies:
       - rollup
       - webpack
@@ -15044,7 +15056,7 @@ snapshots:
       '@types/ms': 2.1.0
       ms: 2.1.3
 
-  '@vitejs/plugin-react@6.3.1(vite@8.3.1(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))':
+  '@vitejs/plugin-react@6.4.0(vite@8.3.1(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))':
     dependencies:
       '@rolldown/pluginutils': 1.1.2
       vite: 8.3.1(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)
@@ -17104,7 +17116,7 @@ snapshots:
 
   glob@14.0.9:
     dependencies:
-      minimatch: 11.0.17
+      minimatch: 11.0.23
       minipass: 7.1.3
       path-scurry: 3.0.3
 
@@ -17698,7 +17710,7 @@ snapshots:
       decimal.js: 10.6.0
       html-encoding-sniffer: 7.0.0(@noble/hashes@1.8.0)
       is-potential-custom-element-name: 1.0.1
-      lru-cache: 11.6.0
+      lru-cache: 11.6.6
       parse5: 8.0.1
       saxes: 6.0.0
       tough-cookie: 6.0.2
@@ -17950,7 +17962,7 @@ snapshots:
 
   lru-cache@11.5.3: {}
 
-  lru-cache@11.6.0: {}
+  lru-cache@11.6.6: {}
 
   lru-cache@5.1.1:
     dependencies:
@@ -17988,6 +18000,10 @@ snapshots:
       '@jridgewell/sourcemap-codec': 1.6.0
 
   magic-string@1.5.1:
+    dependencies:
+      '@jridgewell/sourcemap-codec': 1.6.0
+
+  magic-string@1.5.3:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
 
@@ -18468,6 +18484,11 @@ snapshots:
   minimatch@11.0.17:
     dependencies:
       '@isaacs/nonrecursive-glob-match': 1.1.8
+      brace-expansion: 5.1.6
+
+  minimatch@11.0.23:
+    dependencies:
+      '@isaacs/nonrecursive-glob-match': 1.1.11
       brace-expansion: 5.1.6
 
   minimatch@3.1.5:
@@ -18984,7 +19005,7 @@ snapshots:
 
   path-scurry@3.0.3:
     dependencies:
-      lru-cache: 11.6.0
+      lru-cache: 11.6.6
       minipass: 7.1.3
 
   path-to-regexp@8.4.2: {}
@@ -19092,12 +19113,14 @@ snapshots:
 
   playwright-core@1.66.1: {}
 
-  playwright-smart-reporter@4.0.1(@axe-core/playwright@4.14.1(playwright-core@1.66.1))(@cfworker/json-schema@4.1.1)(@playwright/test@1.66.1)(playwright-core@1.66.1)(zod@4.6.7):
+  playwright-smart-reporter@4.0.3(@axe-core/playwright@4.14.1(playwright-core@1.66.1))(@cfworker/json-schema@4.1.1)(@playwright/test@1.66.1)(playwright-core@1.66.1)(zod@4.6.7):
     dependencies:
       '@bcoe/v8-coverage': 1.0.2
+      '@jridgewell/trace-mapping': 0.3.31
       '@modelcontextprotocol/sdk': 1.32.0(@cfworker/json-schema@4.1.1)(zod@4.6.7)
       '@playwright/test': 1.66.1
       adm-zip: 0.6.1
+      cross-spawn: 7.1.2
       pdfkit: 0.16.0
       v8-to-istanbul: 9.3.0
     optionalDependencies:
