@@ -387,7 +387,7 @@ services:
 
   ais-s3-proxy:
     # nginx 1.30.7 (Stable-Linie, Image vom 2026-11-20); Punkt-Release wird upstream neu gebaut -> Digest festgeschrieben
-    image: nginx:1.30.7-alpine@sha256:caf4e1e032a20f9c3c5e28fc7f25ffd768ad8677b4975c54193075997b3a97e3
+    image: nginx:1.31.0-alpine@sha256:2f07d83bf561b506400dc183b1b2003803e39efbd22451f848adaba14d28c7c7
     container_name: ais-s3-proxy
     restart: unless-stopped
     volumes:
