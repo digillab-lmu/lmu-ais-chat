@@ -53,7 +53,7 @@
     "@types/react-syntax-highlighter": "15.5.13",
     "esbuild": "0.28.2",
     "eslint": "10.17.0",
-    "playwright-smart-reporter": "4.0.1",
+    "playwright-smart-reporter": "4.0.3",
     "postcss": "8.5.35",
     "prettier": "3.9.10",
     "prettier-eslint": "17.1.3",
